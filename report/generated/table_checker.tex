@@ -1,0 +1,17 @@
+\begin{tabularx}{\linewidth}{@{}>{\bfseries}l >{\raggedright\arraybackslash}p{0.27\linewidth} >{\raggedright\arraybackslash}X@{}}
+\toprule
+\multicolumn{1}{@{}l}{Check} & What it checks & Message in the feedback (example) \\
+\midrule
+Well-formed & XML parses & XML is not well-formed at line 41: a raw '\&' inside a value; write it as '\&amp;' as in 'Zeller \&amp; Haas'. \\
+\rowsep
+Known tags & known tags, correct nesting & Unknown tag <ORDERNO> inside <E1EDK01>; this tag does not exist in ORDERS05. \\
+\rowsep
+Required content & segments, constants, codes, number and date formats & <MENEE> in item 1 must be a unit code: write PCE. \\
+\rowsep
+Arithmetic & per item: net value = quantity $\times$ price / price unit\newline per order: tax, total and item count add up; dates, quantities and partner numbers agree between segments & Item 1: <MENGE> * <VPREI> / <PEINH> does not equal <NETWR>. Take <MENGE>, <VPREI>, <PEINH> and <NETWR> from the order text. \\
+\rowsep
+Grounded & identifiers occur verbatim in the order text & <PARTN> (partner number) does not appear in the order text; take it from this order's text, not from the worked example. \\
+\rowsep
+Field assignment & material-number side, positions, street, name, partner number not a postal code; party check: customer and supplier not swapped & Item 1: in the order, M1815370 follows the label 'Kundenartikelnummer', so it is the customer material number: put it in the <E1EDP19> with <QUALF>001</QUALF>. \\
+\bottomrule
+\end{tabularx}

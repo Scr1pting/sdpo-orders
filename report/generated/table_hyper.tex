@@ -1,0 +1,19 @@
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.34\linewidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+ & SDPO & GRPO \\
+\midrule
+Model & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\linewidth}}{Qwen3-4B, thinking off} \\
+Training steps & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\linewidth}}{80} \\
+Orders per step $\times$ samples per order & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\linewidth}}{16 $\times$ 8} \\
+Optimizer steps per training step & 16 & 4 \\
+Optimizer & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\linewidth}}{AdamW, learning rate $10^{-6}$, no warm-up} \\
+Weight decay, gradient clipping & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\linewidth}}{0.01, 1.0} \\
+Max.\ prompt / response tokens & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\linewidth}}{4096 / 2048} \\
+Training samples & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\linewidth}}{temperature 1.0, top-$p$ 1} \\
+Loss & reverse KL to the teacher, top-20 tokens & clipped policy gradient, clip range (0.2 / 0.28) \\
+Reward or teacher signal & teacher: EMA of the student, rate 0.05; sees the feedback, or instead a passing output of the same order if there is one & checker pass/fail (1/0); group-mean baseline, no std. normalisation \\
+KL penalty to the initial model, entropy bonus & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\linewidth}}{none, none} \\
+Seeds & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\linewidth}}{42, 1, 2} \\
+Hardware & \multicolumn{2}{>{\raggedright\arraybackslash}p{0.6\linewidth}}{one A100 80 GB, FSDP with parameter and optimizer offload, vLLM rollouts} \\
+\bottomrule
+\end{tabularx}

@@ -1,0 +1,61 @@
+% untrained Qwen3-4B, test order 4, sample 0
+\subsection{First version: the checker's error messages}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+Automatic check of your IDoc found these problems:
+- [well-formed XML] XML is not well-formed: not well-formed (invalid token) at line 41, column 22: '\xmltag{<NAME1>}Franke & Graf GmbH & Co. KG\xmltag{</NAME1>}'.
+- The other rules (tags, required segments, arithmetic) could not be checked because the XML did not parse.
+\end{Verbatim}
+\end{promptbox}
+
+\subsection{Second version: messages say what to write instead}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+Automatic check of your IDoc found these problems:
+- [well-formed XML] XML is not well-formed at line 41: a raw '&' inside a value. Write it as '&amp;': \xmltag{<NAME1>}Franke &amp; Graf GmbH &amp; Co. KG\xmltag{</NAME1>} Hint: Inside values, write '&' as '&amp;'.
+- [arithmetic and consistency] Item 3: \xmltag{<NETWR>} must be MENGE * VPREI / PEINH = 100 * 0.36 / 100 = 0.36. Hint: NETWR = MENGE * VPREI / PEINH, rounded to 2 decimals; PEINH is the price unit (100 if the price is per 100 pieces).
+- [arithmetic and consistency] \xmltag{<SUMME>} for SUMID 001 must be the number of items: write 3. Hint: There are exactly two \xmltag{<E1EDS01>}: SUMID 001 = number of items, SUMID 002 = total including tax.
+\end{Verbatim}
+\end{promptbox}
+
+\subsection{Third version: arithmetic messages without values}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+Automatic check of your IDoc found these problems:
+- [well-formed XML] XML is not well-formed at line 41: a raw '&' inside a value. Write it as '&amp;': \xmltag{<NAME1>}Franke &amp; Graf GmbH &amp; Co. KG\xmltag{</NAME1>} Hint: Inside values, write '&' as '&amp;'.
+- [arithmetic and consistency] Item 3: MENGE * VPREI / PEINH does not equal \xmltag{<NETWR>}. Take MENGE, VPREI, PEINH and NETWR from the order text; PEINH is the price unit: 1, unless the order gives the price per 10 or per 100 units. Hint: NETWR = MENGE * VPREI / PEINH, rounded to 2 decimals; PEINH is the price unit (100 if the price is per 100 pieces).
+- [arithmetic and consistency] \xmltag{<SUMME>} for SUMID 001 must equal the number of \xmltag{<E1EDP01>} segments. Write exactly one \xmltag{<E1EDP01>} per position of the order. Hint: There are exactly two \xmltag{<E1EDS01>}: SUMID 001 = number of items, SUMID 002 = total including tax.
+\end{Verbatim}
+\end{promptbox}
+
+\subsection{Fourth version: conventions repeated in the feedback}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+Automatic check of your IDoc found these problems:
+- [well-formed XML] XML is not well-formed at line 41: a raw '&' inside a value. Write it as '&amp;': \xmltag{<NAME1>}Franke &amp; Graf GmbH &amp; Co. KG\xmltag{</NAME1>} Hint: Inside values, write '&' as '&amp;'.
+- [arithmetic and consistency] Item 3: MENGE * VPREI / PEINH does not equal \xmltag{<NETWR>}. Take MENGE, VPREI, PEINH and NETWR from the order text; PEINH is the price unit: 1, unless the order gives the price per 10 or per 100 units. Hint: NETWR = MENGE * VPREI / PEINH, rounded to 2 decimals; PEINH is the price unit (100 if the price is per 100 pieces).
+- [arithmetic and consistency] \xmltag{<SUMME>} for SUMID 001 must equal the number of \xmltag{<E1EDP01>} segments. Write exactly one \xmltag{<E1EDP01>} per position of the order. Hint: There are exactly two \xmltag{<E1EDS01>}: SUMID 001 = number of items, SUMID 002 = total including tax.
+Always follow these rules for this order:
+- Write every '&' inside values as '&amp;'.
+- Unit codes: PCE = piece (Stück, St, ST, Stk), MTR = metre (m), KGM = kilogram (kg).
+- Numbers use '.' as decimal point and no thousands separator.
+- PEINH is the price unit: 1, unless the order gives the price per 10 or per 100 units.
+\end{Verbatim}
+\end{promptbox}
+
+\subsection{Final version: only the errors, including field assignment and the party check}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+Automatic check of your IDoc found these problems:
+- [well-formed XML] XML is not well-formed at line 41: a raw '&' inside a value; write it as '&amp;' as in 'Franke &amp; Graf'.
+- [arithmetic and consistency] Item 3: \xmltag{<MENGE>} * \xmltag{<VPREI>} / \xmltag{<PEINH>} does not equal \xmltag{<NETWR>}. Take \xmltag{<MENGE>}, \xmltag{<VPREI>}, \xmltag{<PEINH>} and \xmltag{<NETWR>} from the order text.
+- [arithmetic and consistency] \xmltag{<SUMME>} for \xmltag{<SUMID>} 001 must equal the number of \xmltag{<E1EDP01>} segments. Write exactly one \xmltag{<E1EDP01>} per position of the order.
+- [field assignment] Item 1: in the order, KT-98908-23 follows the label 'Herstellerteilenummer', so it is the vendor material number: put it in the \xmltag{<E1EDP19>} with \xmltag{<QUALF>}002\xmltag{</QUALF>}.
+- [field assignment] Item 1: in the order, 814-2782 follows the label 'Unsere Artikelnummer', so it is the customer material number: put it in the \xmltag{<E1EDP19>} with \xmltag{<QUALF>}001\xmltag{</QUALF>}.
+- [field assignment] Item 2: in the order, R5692339 follows the label 'Herstellerteilenummer', so it is the vendor material number: put it in the \xmltag{<E1EDP19>} with \xmltag{<QUALF>}002\xmltag{</QUALF>}.
+- [field assignment] Item 2: in the order, A946840 follows the label 'Unsere Artikelnummer', so it is the customer material number: put it in the \xmltag{<E1EDP19>} with \xmltag{<QUALF>}001\xmltag{</QUALF>}.
+- [field assignment] Item 3: in the order, KT-49112-66 follows the label 'Herstellerteilenummer', so it is the vendor material number: put it in the \xmltag{<E1EDP19>} with \xmltag{<QUALF>}002\xmltag{</QUALF>}.
+- ... and 1 more problems.
+\end{Verbatim}
+\end{promptbox}
+

@@ -1,0 +1,17 @@
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.13\linewidth} >{\raggedright\arraybackslash}X l r >{\raggedright\arraybackslash}p{0.14\linewidth} >{\raggedright\arraybackslash}p{0.14\linewidth}@{}}
+\toprule
+Problem & Measure & Model & $n$ & Before & After \\
+\midrule
+Copying & Teacher prefers the correct token at a decimal comma that a message mentions & Qwen3-1.7B & 100/129 & 3\%\newline{\footnotesize\color{gray}first feedback version} & 57\%\newline{\footnotesize\color{gray}messages name the fix} \\
+\addlinespace[3pt]
+ & Teacher prefers the correct token at an unescaped \texttt{\&} that a message mentions & Qwen3-1.7B & 100/100 & 0\%\newline{\footnotesize\color{gray}first feedback version} & 78\%\newline{\footnotesize\color{gray}messages name the fix} \\
+\rowsep
+Model too small & Teacher with the feedback in its prompt writes a passing IDoc & -- & 800/800 & 0--0.8\%\newline{\footnotesize\color{gray}Qwen3-1.7B, first feedback version} & 13--20\%\newline{\footnotesize\color{gray}Qwen3-4B, messages with hints} \\
+\rowsep
+Teacher undoes learning & Teacher prefers the raw \texttt{\&} where the output escaped it & Qwen3-4B & 45 & 89\%\newline{\footnotesize\color{gray}no conventions block in the prompt} & 18\%\newline{\footnotesize\color{gray}conventions block in the system prompt} \\
+\rowsep
+Unchecked fields stay wrong & Teacher repeats the student's wrong material number & Qwen3-4B & 98 & 31\%\newline{\footnotesize\color{gray}no feedback} & 2\%\newline{\footnotesize\color{gray}field-assignment messages} \\
+\addlinespace[3pt]
+ & Teacher repeats the student's wrong position & Qwen3-4B & 84 & 49\%\newline{\footnotesize\color{gray}no feedback} & 7\%\newline{\footnotesize\color{gray}field-assignment messages} \\
+\bottomrule
+\end{tabularx}

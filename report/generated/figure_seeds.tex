@@ -1,0 +1,35 @@
+\begin{tikzpicture}
+\begin{groupplot}[group style={group size=2 by 2, horizontal sep=1.2cm, vertical sep=1.25cm}, width=0.5\linewidth, height=3.8cm, xmin=0, xmax=80, ymin=0, ymax=1, xtick={0,20,40,60,80}, ytick={0,0.25,0.5,0.75,1}, tick label style={font=\footnotesize}, label style={font=\small}, title style={font=\small\bfseries}, grid=major, grid style={gray!20}, axis line style={gray!60}, every axis plot/.append style={mark size=1pt}]
+\nextgroupplot[title={SDPO, XML}, ylabel={Share of outputs}]
+\addplot[seedone, mark=*, solid, thick, forget plot] coordinates {(0,0.035) (10,0.095) (20,0.140) (30,0.280) (40,0.245) (50,0.370) (60,0.400) (70,0.500) (80,0.500)};
+\addplot[seedone, mark=*, densely dashed, thick, forget plot] coordinates {(0,0.120) (10,0.235) (20,0.325) (30,0.500) (40,0.470) (50,0.480) (60,0.420) (70,0.500) (80,0.500)};
+\addplot[seedtwo, mark=square*, solid, thick, forget plot] coordinates {(0,0.025) (10,0.120) (20,0.280) (30,0.235) (40,0.305) (50,0.350) (60,0.440) (70,0.460) (80,0.315)};
+\addplot[seedtwo, mark=square*, densely dashed, thick, forget plot] coordinates {(0,0.130) (10,0.295) (20,0.455) (30,0.455) (40,0.500) (50,0.480) (60,0.495) (70,0.495) (80,0.465)};
+\addplot[seedthree, mark=triangle*, solid, thick, forget plot] coordinates {(0,0.030) (10,0.175) (20,0.490) (30,0.625) (40,0.715) (50,0.760) (60,0.815) (70,0.845) (80,0.920)};
+\addplot[seedthree, mark=triangle*, densely dashed, thick, forget plot] coordinates {(0,0.140) (10,0.450) (20,0.680) (30,0.870) (40,0.950) (50,0.980) (60,0.975) (70,1.000) (80,1.000)};
+\nextgroupplot[title={GRPO, XML}]
+\addplot[seedone, mark=*, solid, thick, forget plot] coordinates {(0,0.035) (10,0.100) (20,0.210) (30,0.225) (40,0.205) (50,0.050) (60,0.060) (70,0.020) (80,0.020)};
+\addplot[seedone, mark=*, densely dashed, thick, forget plot] coordinates {(0,0.135) (10,0.185) (20,0.350) (30,0.500) (40,0.480) (50,0.475) (60,0.480) (70,0.480) (80,0.480)};
+\addplot[seedtwo, mark=square*, solid, thick, forget plot] coordinates {(0,0.035) (10,0.120) (20,0.440) (30,0.835) (40,0.925) (50,0.900) (60,0.920) (70,0.920) (80,0.920)};
+\addplot[seedtwo, mark=square*, densely dashed, thick, forget plot] coordinates {(0,0.145) (10,0.250) (20,0.710) (30,0.975) (40,0.980) (50,0.990) (60,1.000) (70,0.985) (80,0.990)};
+\addplot[seedthree, mark=triangle*, solid, thick, forget plot] coordinates {(0,0.030) (10,0.100) (20,0.190) (30,0.225) (40,0.230) (50,0.375) (60,0.295) (70,0.420) (80,0.570)};
+\addplot[seedthree, mark=triangle*, densely dashed, thick, forget plot] coordinates {(0,0.140) (10,0.295) (20,0.540) (30,0.570) (40,0.570) (50,0.835) (60,0.825) (70,0.900) (80,0.980)};
+\nextgroupplot[title={SDPO, JSON}, ylabel={Share of outputs}, xlabel={Training step}]
+\addplot[seedone, mark=*, solid, thick, forget plot] coordinates {(0,0.240) (10,0.680) (20,0.740) (30,0.820) (40,0.780) (50,0.920) (60,0.980) (70,0.960) (80,0.980)};
+\addplot[seedone, mark=*, densely dashed, thick, forget plot] coordinates {(0,0.675) (10,1.000) (20,1.000) (30,1.000) (40,0.985) (50,1.000) (60,1.000) (70,1.000) (80,1.000)};
+\addplot[seedtwo, mark=square*, solid, thick, forget plot] coordinates {(0,0.230) (10,0.720) (20,0.770) (30,0.860) (40,0.840) (50,0.965) (60,1.000) (70,1.000) (80,1.000)};
+\addplot[seedtwo, mark=square*, densely dashed, thick, forget plot] coordinates {(0,0.665) (10,0.980) (20,1.000) (30,1.000) (40,1.000) (50,1.000) (60,1.000) (70,1.000) (80,1.000)};
+\addplot[seedthree, mark=triangle*, solid, thick, forget plot] coordinates {(0,0.235) (10,0.610) (20,0.600) (30,0.740) (40,0.700) (50,0.615) (60,0.485) (70,0.545) (80,0.375)};
+\addplot[seedthree, mark=triangle*, densely dashed, thick, forget plot] coordinates {(0,0.660) (10,0.980) (20,1.000) (30,0.970) (40,1.000) (50,0.950) (60,0.980) (70,0.980) (80,0.960)};
+\nextgroupplot[title={GRPO, JSON}, xlabel={Training step}, legend to name=seedslegend, legend columns=5, legend style={font=\footnotesize, draw=none, /tikz/every even column/.append style={column sep=8pt}}]
+\addplot[seedone, mark=*, solid, thick] coordinates {(0,0.230) (10,0.355) (20,0.380) (30,0.425) (40,0.500) (50,0.510) (60,0.480) (70,0.555) (80,0.560)};
+\addplot[seedone, mark=*, densely dashed, thick, forget plot] coordinates {(0,0.655) (10,0.810) (20,0.900) (30,0.900) (40,0.935) (50,0.940) (60,0.945) (70,0.960) (80,0.965)};
+\addplot[seedtwo, mark=square*, solid, thick] coordinates {(0,0.245) (10,0.400) (20,0.765) (30,0.700) (40,0.685) (50,0.635) (60,0.635) (70,0.685) (80,0.620)};
+\addplot[seedtwo, mark=square*, densely dashed, thick, forget plot] coordinates {(0,0.665) (10,0.820) (20,0.980) (30,0.970) (40,0.930) (50,0.945) (60,0.955) (70,0.950) (80,0.960)};
+\addplot[seedthree, mark=triangle*, solid, thick] coordinates {(0,0.235) (10,0.485) (20,0.545) (30,0.640) (40,0.655) (50,0.580) (60,0.565) (70,0.580) (80,0.580)};
+\addplot[seedthree, mark=triangle*, densely dashed, thick, forget plot] coordinates {(0,0.665) (10,0.890) (20,0.920) (30,0.945) (40,0.945) (50,0.975) (60,0.965) (70,0.980) (80,0.980)};
+\addlegendimage{black, solid}\addlegendimage{black, densely dashed}
+\legend{Seed 1, Seed 2, Seed 3, correct, passes the checker}
+\end{groupplot}
+\end{tikzpicture}
+\\[2pt]\pgfplotslegendfromname{seedslegend}

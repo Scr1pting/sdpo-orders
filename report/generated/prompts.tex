@@ -1,0 +1,454 @@
+\subsection{Student prompt (XML)}
+The system prompt consists of the four parts below, separated by blank lines; it is identical for every order. The user prompt is the order text.
+
+\boxheading{Instruction and rules}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+You convert purchase orders into SAP IDocs. The order text was extracted from a PDF, so lines may be out of order and contain unrelated text. The sender of the order is the customer; the addressee is the supplier. Write the order as an ORDERS05 IDoc in XML, exactly in the format of the example. Output only the XML.
+
+Rules:
+- Write every '&' inside values as '&amp;'.
+- Unit codes: PCE = piece (Stück, St, ST, Stk), MTR = metre (m), KGM = kilogram (kg).
+- Numbers use '.' as decimal point and no thousands separator.
+- PEINH is the price unit: 1, unless the order gives the price per 10 or per 100 units.
+\end{Verbatim}
+\end{promptbox}
+
+\boxheading{Tag list}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+Tags of the IDoc, in this order and nesting:
+\xmltag{<ORDERS05>}
+  \xmltag{<IDOC BEGIN="1">}
+    \xmltag{<EDI_DC40 SEGMENT="1">}  control record
+      \xmltag{<DOCREL>}  always 756
+      \xmltag{<IDOCTYP>}  always ORDERS05
+      \xmltag{<MESTYP>}  always ORDERS
+      \xmltag{<STDMES>}  always ORDERS
+      \xmltag{<SNDPRT>}  always KU
+      \xmltag{<SNDPFC>}  always AG
+      \xmltag{<SNDPRN>}  customer number (sender)
+      \xmltag{<RCVPRT>}  always LI
+      \xmltag{<RCVPFC>}  always LF
+      \xmltag{<RCVPRN>}  supplier number (receiver)
+      \xmltag{<CREDAT>}  order date, YYYYMMDD
+    \xmltag{<E1EDK01 SEGMENT="1">}  header data
+      \xmltag{<CURCY>}  currency, ISO code
+      \xmltag{<BELNR>}  order number
+    \xmltag{<E1EDK03 SEGMENT="1">}  header date
+      \xmltag{<IDDAT>}  always 022
+      \xmltag{<DATUM>}  order date, YYYYMMDD
+    \xmltag{<E1EDK04 SEGMENT="1">}  header taxes
+      \xmltag{<MWSKZ>}  always W1
+      \xmltag{<MSATZ>}  tax rate in percent
+      \xmltag{<MWSBT>}  tax amount
+    \xmltag{<E1EDKA1 SEGMENT="1">} [2..2]  partner
+      \xmltag{<PARVW>}  AG = customer, LF = supplier
+      \xmltag{<PARTN>}  partner number
+      \xmltag{<NAME1>}  name
+      \xmltag{<STRAS>}  street and house number
+      \xmltag{<ORT01>}  city
+      \xmltag{<PSTLZ>}  postal code
+      \xmltag{<LAND1>}  country, ISO code
+    \xmltag{<E1EDP01 SEGMENT="1">} [1..n]  item
+      \xmltag{<POSEX>}  position number
+      \xmltag{<MENGE>}  quantity
+      \xmltag{<MENEE>}  unit: PCE piece, MTR metre, KGM kilogram
+      \xmltag{<VPREI>}  net price per price unit
+      \xmltag{<PEINH>}  price unit (price is per this many units)
+      \xmltag{<NETWR>}  item net value = MENGE * VPREI / PEINH
+      \xmltag{<E1EDP20 SEGMENT="1">}  schedule line
+        \xmltag{<WMENG>}  quantity, same as MENGE
+        \xmltag{<EDATU>}  delivery date, YYYYMMDD
+      \xmltag{<E1EDP19 SEGMENT="1">} [2..2]  material number
+        \xmltag{<QUALF>}  001 = customer material number, 002 = vendor material number
+        \xmltag{<IDTNR>}  material number
+    \xmltag{<E1EDS01 SEGMENT="1">} [2..2]  summary
+      \xmltag{<SUMID>}  001 = number of items, 002 = total including tax
+      \xmltag{<SUMME>}  value
+\end{Verbatim}
+\end{promptbox}
+
+\boxheading{Worked example: order text}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+Example order text:
+<<<
+Hartung-Franke Steuerungstechnik KG      BESTELLUNG
+Hafenstr. 102                            Bestell-Nr. 2026120768
+D-33602 Bielefeld                        Datum: 07.12.26
+Tel. 0614-57531                          Seite 1/1
+Lieferant:
+Zeller & Haas KG      Lieferantennummer: 289911
+Kirchpark 75          Kundennummer: 9512799
+36037 Fulda           Ansprechpartner: Nina Graf
+Deutschland           E-Mail: einkauf@hartung.de
+Es gelten ausschließlich unsere Allgemeinen Einkaufsbedingungen.
+Pos  Kundenartikelnummer  Menge  Einh.  Preis EUR  Betrag EUR
+1    49567957                20  Stück   1.014,37      202,87
+     Leitung PUR 2x0,75 grau
+     Ihre Artikelnummer: M7000706  Liefertermin: 20.02.27
+     Preis pro 100 Stück
+2    35 76 830 8814         200  m         205,83      411,66
+     Schwenkflansch 25
+     Ihre Artikelnummer: 21849.389325  Liefertermin: 20.12.26
+     Preis pro 100 m
+Nettobetrag 614,53
+MwSt. 19 % 116,76
+Gesamtsumme EUR 731,29
+Lieferung: DAP, Incoterms 2020
+Zahlbar innerhalb 60 Tagen ohne Abzug
+Die Ware ist sachgerecht und transportsicher zu verpacken.
+>>>
+\end{Verbatim}
+\end{promptbox}
+
+\boxheading{Worked example: IDoc}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+IDoc for this example:
+\xmltag{<ORDERS05>}
+  \xmltag{<IDOC BEGIN="1">}
+    \xmltag{<EDI_DC40 SEGMENT="1">}
+      \xmltag{<DOCREL>}756\xmltag{</DOCREL>}
+      \xmltag{<IDOCTYP>}ORDERS05\xmltag{</IDOCTYP>}
+      \xmltag{<MESTYP>}ORDERS\xmltag{</MESTYP>}
+      \xmltag{<STDMES>}ORDERS\xmltag{</STDMES>}
+      \xmltag{<SNDPRT>}KU\xmltag{</SNDPRT>}
+      \xmltag{<SNDPFC>}AG\xmltag{</SNDPFC>}
+      \xmltag{<SNDPRN>}9512799\xmltag{</SNDPRN>}
+      \xmltag{<RCVPRT>}LI\xmltag{</RCVPRT>}
+      \xmltag{<RCVPFC>}LF\xmltag{</RCVPFC>}
+      \xmltag{<RCVPRN>}289911\xmltag{</RCVPRN>}
+      \xmltag{<CREDAT>}20261207\xmltag{</CREDAT>}
+    \xmltag{</EDI_DC40>}
+    \xmltag{<E1EDK01 SEGMENT="1">}
+      \xmltag{<CURCY>}EUR\xmltag{</CURCY>}
+      \xmltag{<BELNR>}2026120768\xmltag{</BELNR>}
+    \xmltag{</E1EDK01>}
+    \xmltag{<E1EDK03 SEGMENT="1">}
+      \xmltag{<IDDAT>}022\xmltag{</IDDAT>}
+      \xmltag{<DATUM>}20261207\xmltag{</DATUM>}
+    \xmltag{</E1EDK03>}
+    \xmltag{<E1EDK04 SEGMENT="1">}
+      \xmltag{<MWSKZ>}W1\xmltag{</MWSKZ>}
+      \xmltag{<MSATZ>}19\xmltag{</MSATZ>}
+      \xmltag{<MWSBT>}116.76\xmltag{</MWSBT>}
+    \xmltag{</E1EDK04>}
+    \xmltag{<E1EDKA1 SEGMENT="1">}
+      \xmltag{<PARVW>}AG\xmltag{</PARVW>}
+      \xmltag{<PARTN>}9512799\xmltag{</PARTN>}
+      \xmltag{<NAME1>}Hartung-Franke Steuerungstechnik KG\xmltag{</NAME1>}
+      \xmltag{<STRAS>}Hafenstr. 102\xmltag{</STRAS>}
+      \xmltag{<ORT01>}Bielefeld\xmltag{</ORT01>}
+      \xmltag{<PSTLZ>}33602\xmltag{</PSTLZ>}
+      \xmltag{<LAND1>}DE\xmltag{</LAND1>}
+    \xmltag{</E1EDKA1>}
+    \xmltag{<E1EDKA1 SEGMENT="1">}
+      \xmltag{<PARVW>}LF\xmltag{</PARVW>}
+      \xmltag{<PARTN>}289911\xmltag{</PARTN>}
+      \xmltag{<NAME1>}Zeller &amp; Haas KG\xmltag{</NAME1>}
+      \xmltag{<STRAS>}Kirchpark 75\xmltag{</STRAS>}
+      \xmltag{<ORT01>}Fulda\xmltag{</ORT01>}
+      \xmltag{<PSTLZ>}36037\xmltag{</PSTLZ>}
+      \xmltag{<LAND1>}DE\xmltag{</LAND1>}
+    \xmltag{</E1EDKA1>}
+    \xmltag{<E1EDP01 SEGMENT="1">}
+      \xmltag{<POSEX>}1\xmltag{</POSEX>}
+      \xmltag{<MENGE>}20\xmltag{</MENGE>}
+      \xmltag{<MENEE>}PCE\xmltag{</MENEE>}
+      \xmltag{<VPREI>}1014.37\xmltag{</VPREI>}
+      \xmltag{<PEINH>}100\xmltag{</PEINH>}
+      \xmltag{<NETWR>}202.87\xmltag{</NETWR>}
+      \xmltag{<E1EDP20 SEGMENT="1">}
+        \xmltag{<WMENG>}20\xmltag{</WMENG>}
+        \xmltag{<EDATU>}20270220\xmltag{</EDATU>}
+      \xmltag{</E1EDP20>}
+      \xmltag{<E1EDP19 SEGMENT="1">}
+        \xmltag{<QUALF>}001\xmltag{</QUALF>}
+        \xmltag{<IDTNR>}49567957\xmltag{</IDTNR>}
+      \xmltag{</E1EDP19>}
+      \xmltag{<E1EDP19 SEGMENT="1">}
+        \xmltag{<QUALF>}002\xmltag{</QUALF>}
+        \xmltag{<IDTNR>}M7000706\xmltag{</IDTNR>}
+      \xmltag{</E1EDP19>}
+    \xmltag{</E1EDP01>}
+    \xmltag{<E1EDP01 SEGMENT="1">}
+      \xmltag{<POSEX>}2\xmltag{</POSEX>}
+      \xmltag{<MENGE>}200\xmltag{</MENGE>}
+      \xmltag{<MENEE>}MTR\xmltag{</MENEE>}
+      \xmltag{<VPREI>}205.83\xmltag{</VPREI>}
+      \xmltag{<PEINH>}100\xmltag{</PEINH>}
+      \xmltag{<NETWR>}411.66\xmltag{</NETWR>}
+      \xmltag{<E1EDP20 SEGMENT="1">}
+        \xmltag{<WMENG>}200\xmltag{</WMENG>}
+        \xmltag{<EDATU>}20261220\xmltag{</EDATU>}
+      \xmltag{</E1EDP20>}
+      \xmltag{<E1EDP19 SEGMENT="1">}
+        \xmltag{<QUALF>}001\xmltag{</QUALF>}
+        \xmltag{<IDTNR>}35 76 830 8814\xmltag{</IDTNR>}
+      \xmltag{</E1EDP19>}
+      \xmltag{<E1EDP19 SEGMENT="1">}
+        \xmltag{<QUALF>}002\xmltag{</QUALF>}
+        \xmltag{<IDTNR>}21849.389325\xmltag{</IDTNR>}
+      \xmltag{</E1EDP19>}
+    \xmltag{</E1EDP01>}
+    \xmltag{<E1EDS01 SEGMENT="1">}
+      \xmltag{<SUMID>}001\xmltag{</SUMID>}
+      \xmltag{<SUMME>}2\xmltag{</SUMME>}
+    \xmltag{</E1EDS01>}
+    \xmltag{<E1EDS01 SEGMENT="1">}
+      \xmltag{<SUMID>}002\xmltag{</SUMID>}
+      \xmltag{<SUMME>}731.29\xmltag{</SUMME>}
+    \xmltag{</E1EDS01>}
+  \xmltag{</IDOC>}
+\xmltag{</ORDERS05>}
+\end{Verbatim}
+\end{promptbox}
+
+\boxheading{User prompt (one test order)}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+Order text:
+<<<
+BESTELLUNG
+MMMMMMUUUUUUSSSSSSTTTTTTEEEEEERRRRRR
+Besteller: Marquardt Automation GmbH
+Anschrift: Kirchstr. 88, 70173 Stuttgart, Germany
+KD.Nr. b. Lief.: 52467436
+Ansprechpartner: Jan Hartung, Tel. 0356-81663
+Lieferant: Lorenz Fluidtechnik AG
+Anschrift: Uhlandweg 65, D-49074 Osnabrück
+Lief.-Nr.: 682728
+Bestellnummer: 4587755866
+Bestelldatum: 23. Februar 2026
+Teillieferungen nur nach vorheriger Rücksprache.
+------------------------------
+Position: 10
+Bezeichnung: Schlauch PU 63x1,5 blau
+Kundenartikelnummer: 41671.185390
+Ihre Artikelnummer: 91488.102233
+Menge: 36,5 m
+Preis: 899,04 EUR je 100 m
+Positionswert: 328,15 EUR
+Liefertermin: 28. April 2026
+------------------------------
+Summe netto: 328,15 EUR
+Mehrwertsteuer (19 %): 62,35 EUR
+Gesamtbetrag brutto: 390,50 EUR
+Lieferung: DAP, Incoterms 2020
+Zahlbar innerhalb 60 Tagen ohne Abzug
+Volksbank IBAN DE78 5331 8322 8515 1530 21
+Seite 1 von 1
+>>>
+\end{Verbatim}
+\end{promptbox}
+
+\subsection{JSON variant}
+The same structure; the worked example's order text and the user prompt are identical to the XML variant. The rules omit the one about \texttt{\&}. The schema is shown with line breaks here; in the prompt it is a single line.
+
+\boxheading{Instruction and rules}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+You convert purchase orders into JSON. The order text was extracted from a PDF, so lines may be out of order and contain unrelated text. The sender of the order is the customer; the addressee is the supplier. Write the order as one JSON object that follows the schema, exactly in the format of the example. Output only the JSON.
+
+Rules:
+- Unit codes: PCE = piece (Stück, St, ST, Stk), MTR = metre (m), KGM = kilogram (kg).
+- Numbers use '.' as decimal point and no thousands separator.
+- price_unit is the price unit: 1, unless the order gives the price per 10 or per 100 units.
+\end{Verbatim}
+\end{promptbox}
+
+\boxheading{Schema}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+Schema:
+\symbol{123}
+ \jsonkey{"type"}: "object",
+ \jsonkey{"properties"}: \symbol{123}
+  \jsonkey{"order_number"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "order number"\symbol{125},
+  \jsonkey{"order_date"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "order date, YYYYMMDD"\symbol{125},
+  \jsonkey{"currency"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "currency, ISO code"\symbol{125},
+  \jsonkey{"customer"}: \symbol{123}
+   \jsonkey{"type"}: "object",
+   \jsonkey{"properties"}: \symbol{123}
+    \jsonkey{"number"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "customer number"\symbol{125},
+    \jsonkey{"name"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "name"\symbol{125},
+    \jsonkey{"street"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "street and house number"\symbol{125},
+    \jsonkey{"city"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "city"\symbol{125},
+    \jsonkey{"postal_code"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "postal code"\symbol{125},
+    \jsonkey{"country"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "country, ISO code"\symbol{125}
+   \symbol{125},
+   \jsonkey{"required"}: ["number", "name", "street", "city", "postal_code", "country"]
+  \symbol{125},
+  \jsonkey{"supplier"}: \symbol{123}
+   \jsonkey{"type"}: "object",
+   \jsonkey{"properties"}: \symbol{123}
+    \jsonkey{"number"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "supplier number"\symbol{125},
+    \jsonkey{"name"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "name"\symbol{125},
+    \jsonkey{"street"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "street and house number"\symbol{125},
+    \jsonkey{"city"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "city"\symbol{125},
+    \jsonkey{"postal_code"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "postal code"\symbol{125},
+    \jsonkey{"country"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "country, ISO code"\symbol{125}
+   \symbol{125},
+   \jsonkey{"required"}: ["number", "name", "street", "city", "postal_code", "country"]
+  \symbol{125},
+  \jsonkey{"tax_rate"}: \symbol{123}\jsonkey{"type"}: "number", \jsonkey{"description"}: "tax rate in percent"\symbol{125},
+  \jsonkey{"tax_amount"}: \symbol{123}\jsonkey{"type"}: "number", \jsonkey{"description"}: "tax amount"\symbol{125},
+  \jsonkey{"items"}: \symbol{123}
+   \jsonkey{"type"}: "array",
+   \jsonkey{"items"}: \symbol{123}
+    \jsonkey{"type"}: "object",
+    \jsonkey{"properties"}: \symbol{123}
+     \jsonkey{"position"}: \symbol{123}\jsonkey{"type"}: "integer", \jsonkey{"description"}: "position number"\symbol{125},
+     \jsonkey{"quantity"}: \symbol{123}\jsonkey{"type"}: "number", \jsonkey{"description"}: "quantity"\symbol{125},
+     \jsonkey{"unit"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "unit: PCE piece, MTR metre, KGM kilogram"\symbol{125},
+     \jsonkey{"price"}: \symbol{123}\jsonkey{"type"}: "number", \jsonkey{"description"}: "net price per price unit"\symbol{125},
+     \jsonkey{"price_unit"}: \symbol{123}\jsonkey{"type"}: "integer", \jsonkey{"description"}: "price unit (price is per this many units)"\symbol{125},
+     \jsonkey{"net_value"}: \symbol{123}\jsonkey{"type"}: "number", \jsonkey{"description"}: "item net value = quantity * price / price_unit"\symbol{125},
+     \jsonkey{"delivery_date"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "delivery date, YYYYMMDD"\symbol{125},
+     \jsonkey{"customer_material"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "customer material number"\symbol{125},
+     \jsonkey{"vendor_material"}: \symbol{123}\jsonkey{"type"}: "string", \jsonkey{"description"}: "vendor material number"\symbol{125}
+    \symbol{125},
+    \jsonkey{"required"}: [
+     "position",
+     "quantity",
+     "unit",
+     "price",
+     "price_unit",
+     "net_value",
+     "delivery_date",
+     "customer_material",
+     "vendor_material"
+    ]
+   \symbol{125}
+  \symbol{125},
+  \jsonkey{"total"}: \symbol{123}\jsonkey{"type"}: "number", \jsonkey{"description"}: "total including tax"\symbol{125}
+ \symbol{125},
+ \jsonkey{"required"}: [
+  "order_number",
+  "order_date",
+  "currency",
+  "customer",
+  "supplier",
+  "tax_rate",
+  "tax_amount",
+  "items",
+  "total"
+ ]
+\symbol{125}
+\end{Verbatim}
+\end{promptbox}
+
+\boxheading{Worked example: JSON}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+JSON for this example:
+\symbol{123}
+ \jsonkey{"order_number"}: "2026120768",
+ \jsonkey{"order_date"}: "20261207",
+ \jsonkey{"currency"}: "EUR",
+ \jsonkey{"customer"}: \symbol{123}
+  \jsonkey{"number"}: "9512799",
+  \jsonkey{"name"}: "Hartung-Franke Steuerungstechnik KG",
+  \jsonkey{"street"}: "Hafenstr. 102",
+  \jsonkey{"city"}: "Bielefeld",
+  \jsonkey{"postal_code"}: "33602",
+  \jsonkey{"country"}: "DE"
+ \symbol{125},
+ \jsonkey{"supplier"}: \symbol{123}
+  \jsonkey{"number"}: "289911",
+  \jsonkey{"name"}: "Zeller & Haas KG",
+  \jsonkey{"street"}: "Kirchpark 75",
+  \jsonkey{"city"}: "Fulda",
+  \jsonkey{"postal_code"}: "36037",
+  \jsonkey{"country"}: "DE"
+ \symbol{125},
+ \jsonkey{"tax_rate"}: 19,
+ \jsonkey{"tax_amount"}: 116.76,
+ \jsonkey{"items"}: [
+  \symbol{123}
+   \jsonkey{"position"}: 1,
+   \jsonkey{"quantity"}: 20,
+   \jsonkey{"unit"}: "PCE",
+   \jsonkey{"price"}: 1014.37,
+   \jsonkey{"price_unit"}: 100,
+   \jsonkey{"net_value"}: 202.87,
+   \jsonkey{"delivery_date"}: "20270220",
+   \jsonkey{"customer_material"}: "49567957",
+   \jsonkey{"vendor_material"}: "M7000706"
+  \symbol{125},
+  \symbol{123}
+   \jsonkey{"position"}: 2,
+   \jsonkey{"quantity"}: 200,
+   \jsonkey{"unit"}: "MTR",
+   \jsonkey{"price"}: 205.83,
+   \jsonkey{"price_unit"}: 100,
+   \jsonkey{"net_value"}: 411.66,
+   \jsonkey{"delivery_date"}: "20261220",
+   \jsonkey{"customer_material"}: "35 76 830 8814",
+   \jsonkey{"vendor_material"}: "21849.389325"
+  \symbol{125}
+ ],
+ \jsonkey{"total"}: 731.29
+\symbol{125}
+\end{Verbatim}
+\end{promptbox}
+
+\subsection{Teacher prompt}
+The teacher has the same system prompt. Its user message is the student's user prompt followed by the checker's feedback on the failed output (the SDPO template, unchanged). The teacher does not generate; it scores the student's output token by token. If another sample of the same order passed, the feedback is replaced by \texttt{Correct solution:} and that sample. Example: test order 2, untrained model.
+
+\boxheading{Teacher user message}
+\begin{promptbox}
+\begin{Verbatim}[commandchars=\\\{\}]
+Order text:
+<<<
+BESTELLUNG
+DDDDUUUUPPPPLLLLIIIIKKKKAAAATTTT
+Besteller: Zeller SE
+Anschrift: Feldring 126, 52062 Aachen, Germany
+Kundennummer: 64196157
+Ansprechpartner: Anna Brenner, Tel. 0158-61302
+Lieferant: Ostermann & Eckert GmbH & Co. KG
+Anschrift: Uhlandstr. 62, D-70173 Stuttgart
+Lieferanten-Nr.: 687874
+Bestellnummer: 4549209367
+Bestelldatum: 10. Juni 2027
+Unsere Bestellnummer ist auf allen Lieferpapieren anzugeben.
+------------------------------
+Position: 10
+Bezeichnung: Schwenkflansch 63
+Unsere Artikelnummer: 23844671
+Ihre Materialnummer: 99 33 566 1423
+Menge: 6 ST
+Preis: 331,88 EUR je 100 ST
+Positionswert: 19,91 EUR
+Liefertermin: 29. Juni 2027
+------------------------------
+Position: 20
+Bezeichnung: Normzylinder 40 mm Hub 50
+Unsere Artikelnummer: ZN-88330-89
+Ihre Materialnummer: 7357640
+Menge: 1 ST
+Einzelpreis: 20,01 EUR
+Positionswert: 20,01 EUR
+Liefertermin: 20. August 2027
+------------------------------
+Summe netto: 39,92 EUR
+Mehrwertsteuer (19 %): 7,58 EUR
+Gesamtbetrag brutto: 47,50 EUR
+Lieferbedingung: frei Haus
+Zahlung: 14 Tage 2 % Skonto, 30 Tage netto
+Sparkasse IBAN DE48 2507 0562 0003 2870 82
+Seite 1 von 1
+>>>
+The following is feedback from your unsuccessful earlier attempt:
+
+Automatic check of your IDoc found these problems:
+- [arithmetic and consistency] Item 1: \xmltag{<MENGE>} * \xmltag{<VPREI>} / \xmltag{<PEINH>} does not equal \xmltag{<NETWR>}. Take \xmltag{<MENGE>}, \xmltag{<VPREI>}, \xmltag{<PEINH>} and \xmltag{<NETWR>} from the order text.
+- [field assignment] \xmltag{<POSEX>} must be the position numbers printed in the order: 10, 20.
+
+Correctly solve the original question.
+\end{Verbatim}
+\end{promptbox}
+

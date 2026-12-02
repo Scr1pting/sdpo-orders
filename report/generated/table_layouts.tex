@@ -1,0 +1,21 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}ll S[table-format=1.2] S[table-format=1.2] S[table-format=1.2] S[table-format=1.2] S[table-format=1.2]@{}}
+\toprule
+ & & {Correct} & {\makecell{Items\\renumbered$^a$}} & {\makecell{Companies\\swapped$^b$}} & {\makecell{Customer also\\as supplier$^c$}} & {\makecell{Other\\errors}} \\
+\midrule
+SDPO, XML & Seed 1 & 0.45 & 0.50 & {\color{gray}0} & {\color{gray}0} & 0.04 \\
+ & Seed 2 & 0.27 & 0.50 & {\color{gray}0} & {\color{gray}0} & 0.23 \\
+ & Seed 3 & 0.93 & {\color{gray}0} & 0.01 & {\color{gray}0} & 0.06 \\
+\addlinespace[3pt]
+GRPO, XML & Seed 1 & 0.08 & 0.50 & {\color{gray}0} & 0.39 & 0.03 \\
+ & Seed 2 & 0.90 & {\color{gray}0} & 0.05 & 0.01 & 0.04 \\
+ & Seed 3 & 0.60 & {\color{gray}0} & 0.13 & 0.02 & 0.26 \\
+\addlinespace[3pt]
+SDPO, JSON & Seed 1 & 0.97 & {\color{gray}0} & {\color{gray}0} & {\color{gray}0} & 0.03 \\
+ & Seed 2 & 0.98 & {\color{gray}0} & 0.01 & {\color{gray}0} & 0.01 \\
+ & Seed 3 & 0.45 & {\color{gray}0} & 0.51 & {\color{gray}0} & 0.05 \\
+\addlinespace[3pt]
+GRPO, JSON & Seed 1 & 0.65 & {\color{gray}0} & 0.10 & 0.01 & 0.25 \\
+ & Seed 2 & 0.68 & {\color{gray}0} & 0.15 & {\color{gray}0} & 0.16 \\
+ & Seed 3 & 0.62 & {\color{gray}0} & {\color{gray}0} & 0.01 & 0.38 \\
+\bottomrule
+\end{tabular*}

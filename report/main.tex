@@ -1,0 +1,274 @@
+\documentclass[10pt,a4paper]{article}
+
+% ---------------------------------------------------------------- type and layout (ML-preprint conventions)
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{newtxtext}
+\usepackage[varqu,scaled=0.95]{zi4}            % Inconsolata for code
+\usepackage{newtxmath}
+\usepackage[textwidth=5.5in,textheight=9in,centering]{geometry}
+\usepackage[final]{microtype}
+\usepackage[most]{tcolorbox}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{colortbl}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{makecell}
+\usepackage{float}
+\usepackage{siunitx}
+\sisetup{detect-weight=true,group-digits=false}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\usepackage{xcolor}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18}
+\definecolor{sdpocol}{RGB}{0,90,170}
+\definecolor{grpocol}{RGB}{215,110,0}
+\definecolor{seedone}{RGB}{40,40,40}
+\definecolor{seedtwo}{RGB}{170,60,140}
+\definecolor{seedthree}{RGB}{0,150,110}
+\usepackage{enumitem}
+\usepackage{needspace}
+\usepackage{fvextra}
+\usepackage[font=small,labelfont=bf,skip=6pt]{caption}
+\usepackage[round]{natbib}
+\usepackage{titlesec}
+\usepackage[colorlinks=true,linkcolor=linkblue,citecolor=linkblue,urlcolor=linkblue]{hyperref}
+
+\definecolor{linkblue}{RGB}{0,51,153}
+\definecolor{rulegray}{gray}{0.75}
+\setlist{leftmargin=1.5em,topsep=4pt,partopsep=0pt,itemsep=4pt,parsep=0pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 1pt}
+\renewcommand{\arraystretch}{1.12}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection}{0.6em}{}
+\titlespacing*{\section}{0pt}{12pt plus 3pt}{5pt}
+\titlespacing*{\subsection}{0pt}{9pt plus 2pt}{3pt}
+\titleformat{\paragraph}[runin]{\normalfont\normalsize\bfseries}{}{0pt}{}[.]
+\titlespacing*{\paragraph}{0pt}{5pt}{0.6em}
+\fvset{breaklines=true,breakanywhere=true,fontsize=\scriptsize,
+       breaksymbolleft={\color{gray!60}\tiny\ensuremath{\hookrightarrow}},breaksymbolindentleft=1.2em}
+% prompts and feedback in the appendix: titled, page-breakable boxes
+\definecolor{boxbg}{gray}{0.975}
+\definecolor{boxframe}{gray}{0.72}
+\definecolor{boxtitle}{gray}{0.91}
+% light rule between table rows
+\newcommand{\rowsep}{\arrayrulecolor{black!18}\specialrule{0.3pt}{3pt}{3pt}\arrayrulecolor{black}}
+\newcommand{\boxheading}[1]{\par\vspace{8pt}\needspace{6\baselineskip}\noindent\textbf{#1}\par\nobreak\vspace{3pt}}
+\newcommand{\xmltag}[1]{\textcolor{linkblue}{#1}}
+\newcommand{\jsonkey}[1]{\textcolor{linkblue}{#1}}
+\newtcolorbox{promptbox}{breakable,colback=boxbg,colframe=boxframe,boxrule=0.4pt,arc=2pt,
+  left=7pt,right=7pt,top=5pt,bottom=5pt,before skip=4pt,after skip=8pt}
+\bibpunct{(}{)}{;}{a}{,}{,}
+
+% numbers from the evaluation files (scripts/make_report_assets.py); never typed by hand
+\input{generated/numbers}
+% anything not measured or not written yet
+\newcommand{\tbd}[1]{\textcolor{red!70!black}{[#1]}}
+
+% ---------------------------------------------------------------- title block
+\makeatletter
+\renewcommand{\maketitle}{%
+  \thispagestyle{plain}%
+  \begin{center}
+    \rule{\linewidth}{1.6pt}\par\vspace{9pt}
+    {\LARGE\bfseries \@title\par}\vspace{7pt}
+    \rule{\linewidth}{0.4pt}\par\vspace{14pt}
+    {\normalsize\bfseries \@author\par}\vspace{2pt}
+    {\normalsize ETH Zürich\par}\vspace{2pt}
+    {\small \@date\par}
+  \end{center}\vspace{4pt}}
+\makeatother
+% centred like an abstract, but with the same heading-to-text spacing as the sections (titlesec: 5pt after)
+\newenvironment{summary}{%
+  \par\vspace{12pt plus 3pt}{\centering\large\bfseries Summary\par}\nobreak\vspace{5pt}%
+  \list{}{\leftmargin=2.5em\rightmargin=2.5em\topsep=0pt\partopsep=0pt\parsep=\parskip}\item\relax\small}%
+  {\endlist\vspace{4pt}}
+
+\title{Training on Checker Feedback without Labels:\\ A Small SDPO Experiment on Purchase Orders}
+\author{Jonas B.}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{summary}
+I test whether Self-Distillation Policy Optimization \citep[SDPO;][]{hubotter2026sdpo} can teach a small model to turn German purchase-order text into SAP IDoc XML using only a checker's feedback.
+I evaluate on 200 synthetic test orders in two layouts not used in training. An output is correct if its order data (header, both companies, every item, the total) match the reference IDoc.
+Averaged over three seeds, SDPO raises the share of correct outputs of Qwen3-4B from \numMainUntrainedXmlFullyPct{} to \numMainSdpoXmlFullyPct{} (\numMainSdpoXmlDeltaFullyPp{} percentage points) when the model writes the XML directly, and from \numMainUntrainedJsonFullyPct{} to \numMainSdpoJsonFullyPct{} (\numMainSdpoJsonDeltaFullyPp{}) when it writes JSON from which I render the IDoc. GRPO, trained on the checker's pass/fail score alone, raises them to \numMainGrpoXmlFullyPct{} (\numMainGrpoXmlDeltaFullyPp{}) and \numMainGrpoJsonFullyPct{} (\numMainGrpoJsonDeltaFullyPp{}). Before training, \numMainUntrainedXmlWellformedPct{} of the XML outputs are well-formed; after training with either method, \numMainSdpoXmlWellformedPct{} (\numMainSdpoXmlDeltaWellformedPp{}).
+Depending on the seed, a run generalizes differently to the unseen layouts, and the seeds differ more than the two methods do. One GRPO run exploits a gap in the checker.
+\end{summary}
+
+\section{Question}
+In 2023, I had a summer job at an IT consultancy. My project was to create an API that takes images of purchase orders and converts them to SAP IDocs that the client can import into their Enterprise Resource Planning (ERP) software. For that, I was supposed to use OCR and the ChatGPT API.
+
+I had access to many purchase orders but no finished SAP IDocs. I converted some by hand and used them as in-context examples for the LLM. Surprisingly, GPT-3.5-turbo struggled to even create XML that was parseable, inventing tags and dropping closing tags. I tried solving that by retrying up to five times. Eventually, I decided to have ChatGPT write out the relevant fields into JSON and then rendered them into XML using a template. This made the XML well-formed. However, frequently mixed-up fields, for example swapped customer and supplier material numbers, still required a human to look over the fields of the XML when loaded into the ERP.
+
+I considered using the OpenAI fine-tuning service, both before coming up with the JSON workaround and to improve the field accuracy. However, labelling enough purchase orders by hand was not in the scope of the project.
+
+SDPO offers a natural solution to fine-tuning the model: it does not require reference outputs, only a checker that gives feedback on incorrect outputs. Purchase orders are easily checkable: the net values have to add up to the total, identifiers have to appear in the order text, and the IDoc has a fixed structure. I test whether such a checker is enough for SDPO to teach a small open model both the XML format and the field values. I then compare it with SDPO on the JSON workaround and with GRPO, which learns only whether the checker passes. Since the original orders belong to the client, I use synthetic orders.
+
+\section{Setup}
+\paragraph{Data} Synthetic German orders (1--3 items) in 8 text layouts with PDF-extraction noise. Six layouts are used for training (4{,}000 orders) and two are held out. I developed on 150 orders from the held-out layouts (50 for the validation curves, 100 for finished models). Their errors shaped the later feedback wordings and two checks based on the order text's labels: whether each value is in the right field (for example, a number after ``Kundenartikelnummer'' is the customer's) and whether customer and supplier are swapped (Table~\ref{tab:checker}). I report on 200 test orders from the same layouts, drawn after the last change to the checker and evaluated once, so the test measures generalization to new orders, not to new layouts. The generator's IDocs serve only as reference for evaluation. Each model writes 4 outputs per order (temperature 0.6).
+
+\paragraph{Task} An ORDERS05 IDoc is SAP's XML format for a purchase order. The system prompt describes the task and every tag, states four conventions (escape \texttt{\&}, unit codes, decimal point, price unit) and shows one worked example; the user prompt is the order text (Appendix~\ref{app:prompts}). The JSON variant has the same fields, descriptions and example.
+
+\paragraph{Checker} The checker sees only the model output and the order text and runs six checks (Table~\ref{tab:checker}). For JSON, it checks the rendered IDoc and names the JSON fields. Its feedback lists only the output's errors (Appendix~\ref{app:feedback}).
+
+\begin{table}[H]
+\centering\small
+\input{generated/table_checker}
+\caption{Checker rules, each with an example message (one error introduced into a correct IDoc). Field assignment reads only the order text and is silent when it is ambiguous; the party check, part of field assignment, tells customer and supplier apart by their labels or the letterhead. Field names: \texttt{MENGE} quantity, \texttt{VPREI} price, \texttt{PEINH} price unit, \texttt{NETWR} net value, \texttt{MENEE} unit, \texttt{PARTN} partner number, \texttt{E1EDP19} material number with \texttt{QUALF} 001 (customer's) or 002 (vendor's).}
+\label{tab:checker}
+\end{table}
+
+\paragraph{Training} Qwen3-4B (thinking off), 80 steps of 16 orders $\times$ 8 samples, learning rate $10^{-6}$ (all settings: Appendix~\ref{app:hyper}). In SDPO, the teacher is the model with the checker's feedback in its prompt and, if another output of the same order passed, that output as an example of a correct solution; its weights are an exponential moving average (EMA) of the student's. I follow the paper's setting with rich feedback, except for a smaller model, batch and token limits, that a passing output is never its own example, and an EMA rate of 0.05 instead of 0.01, which early on seemed to pass the checker sooner (not retested with the final checker). GRPO gets the checker's pass/fail as reward and the paper's 4 optimizer steps per training step (with SDPO's 16, GRPO-JSON collapsed). I developed the checker and prompts with SDPO and did not tune GRPO further.
+
+\section{Results}
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{3pt}
+\input{generated/table_main}
+\caption{Test orders (200 orders $\times$ 4 samples) after 80 training steps; trained rows pool three seeds. \emph{Valid}: well-formed XML, or JSON that can be rendered. \emph{Correct}: all order data as in the reference IDoc. $\Delta$: change in \emph{Correct} over the untrained model, 95\% bootstrap CI over orders, without the larger variation between seeds (Table~\ref{tab:layouts}). All Qwen3-4B runs: Table~\ref{tab:all}.}
+\label{tab:main}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\input{generated/figure_curves}
+\caption{Validation during training (50 validation orders from the held-out layouts $\times$ 4 samples, every 10 steps). These are different orders from those in Table~\ref{tab:main}, so the levels differ (untrained JSON: 0.24 here, \numMainUntrainedJsonFully{} there; both sets have about a third easier single-item orders and two-thirds harder ones with two or three items, so the item mix does not explain it; with 50 orders it may be chance). Mean over three training seeds; single seeds: Figure~\ref{fig:seeds}.}
+\label{fig:curves}
+\end{figure}
+
+\paragraph{Both methods improve on the untrained model} All twelve final runs improve with a 95\% confidence interval above zero (Table~\ref{tab:all}). Rendering from JSON alone makes every output valid but leaves most of them wrong.
+
+\paragraph{Seeds differ more than methods} The XML runs reach \numVninepSoneFully{} to \numVninepStwoFully{} with SDPO and \numGrpoXmlFully{} to \numGrpoXmlSoneFully{} with GRPO, so three seeds per method cannot separate the methods. In JSON, SDPO is ahead on these orders (\numSdpoMinusGrpoJson{}, CI over orders [\numSdpoMinusGrpoJsonLo{}, \numSdpoMinusGrpoJsonHi{}]): two seeds reach \numJsonRSdpoFully{} and \numJsonRSdpoSoneFully{} against \numGrpoJsonStwoFully{} to \numGrpoJsonSoneFully{} for GRPO, but the third reaches only \numJsonRSdpoStwoFully{}, below every GRPO seed. That interval leaves out the variation between seeds, so it does not show that the method is better. Two layout-specific errors explain most of the spread (Table~\ref{tab:layouts}). The labelled-lines layout prints ``Position: 10'' on a line of its own, which no training layout does; SDPO-XML seeds 1 and 2 and GRPO-XML seed 1 number these items 1, 2, 3, like the worked example. The checker flags this, but the runs did not learn it. The wide-table layout has no label such as ``Lieferant'', so the party check stays silent there; SDPO-JSON seed 3 swaps customer and supplier on every such order, four GRPO runs on 11 to 31 of the 100, and three other SDPO runs on 1 to 3.
+
+\paragraph{Reward hacking in one GRPO run} GRPO-XML seed 1 writes the customer's name in the supplier segment too, in \numSameGrpoXmlOne{} of \numSameGrpoXmlOneOf{} outputs; the other two GRPO-XML runs do so in \numSameGrpoXmlTwo{} and \numSameGrpoXmlThree{}, no SDPO run in any. The party check only looks for swaps, so these pass, and the run's share of correct outputs falls while its pass rate stays flat (Figure~\ref{fig:seeds}). SDPO is not immune in principle: if such an output passes while others of the same order fail, SDPO shows it to the teacher as the correct solution, and the untrained teacher then prefers the copied name (Appendix~\ref{app:shortcut}). During training, this happened at most three times in each other XML run, so one case cannot show which method is more prone to it.
+
+\section{Problems and Fixes}
+In SDPO, the training signal comes from the teacher reading the checker's messages. Before most changes, I therefore tested on existing outputs whether the new messages move the teacher towards the correct answer (Appendix~\ref{app:tokens}). I added the fixes (Table~\ref{tab:fixes}) mostly one per run (Table~\ref{tab:all}), without ablations.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{0.36\linewidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}p{0.29\linewidth}@{}}
+\toprule
+Problem & Fix & Evidence \\
+\midrule
+\textbf{Copying.} Qwen3-1.7B copied the worked example's IDoc, which passes the arithmetic checks for any order (from 12\% to 40\% of validation outputs in the first run). The teacher also copied wrong values quoted in messages. & A new check: order, customer, supplier and material numbers must appear in the order text. Feedback for the teacher no longer quotes the wrong value. & Outputs with the example's customer number, first run $\to$ later runs: \mbox{40\% $\to$ 0\%}\newline Teacher picks the correct token:\newline decimal comma \mbox{\numTtDecimalBefore{} $\to$ \numTtDecimalAfter{}}\newline unescaped \texttt{\&} \mbox{\numTtAmpersandBefore{} $\to$ \numTtAmpersandAfter{}} \\
+\rowsep
+\textbf{Model too small.} Even with the feedback in its prompt, Qwen3-1.7B rarely wrote a passing IDoc, under 1\% with the first version of the feedback (Appendix~\ref{app:feedback}). & Switched to Qwen3-4B. & Passing outputs with the feedback in the prompt:\newline \mbox{\numTtSmall{} $\to$ \numTtBig{}} \\
+\rowsep
+\textbf{Message suggests wrong fix.} When an item did not add up, the message gave a net value recomputed from the IDoc's own numbers, so a wrong price unit made it ask for a change to a correct net value. & Arithmetic messages only say which item does not add up. & Wrong net values after 80 steps (validation):\newline \mbox{19--33\% $\to$ 0\%} \\
+\rowsep
+\textbf{Teacher undoes learning.} The teacher starts as the untrained model and keeps its habits. One run escaped \texttt{\&} in 84 of 88 outputs at step 10 and in none from step 15 on. & Moved the conventions into the task description, which student and teacher both see. The feedback lists only errors. & Teacher prefers the raw \texttt{\&} where the output was right:\newline \mbox{\numTtAmpBefore{} $\to$ \numTtAmpAfter{}} \\
+\rowsep
+\textbf{Unchecked fields stay wrong.} The checker at the time passed \numVfiveEmaOldPassPct{} of the outputs, but only \numVfiveEmaFullyPct{} were correct. About half had swapped material numbers and half renumbered positions. & A new check, Field assignment, uses labels and layout to decide which number belongs where. & Teacher repeats the student's error:\newline material numbers \mbox{\numTtMaterialBefore{} $\to$ \numTtMaterialAfter{}}\newline positions \mbox{\numTtPositionBefore{} $\to$ \numTtPositionAfter{}} \\
+\bottomrule
+\end{tabularx}
+\caption{Problems in the order I met them. Evidence: before $\to$ after the fix; teacher measurements: Appendix~\ref{app:tokens}.}
+\label{tab:fixes}
+\end{table}
+
+\section{Limitations}
+\begin{itemize}
+\item All orders are synthetic, and I only trained Qwen3-4B. With three seeds per configuration and 200 test orders, the seeds differ more than the methods, so I cannot say whether SDPO or GRPO is better on this task; in JSON, SDPO is ahead on these orders, but one of its three seeds is behind every GRPO seed.
+\item Training only improved what the checker checks and what carried over from the training layouts. One run passed the checker on nearly all of its test outputs, but only \numVnineFullyPct{} of them were correct (Table~\ref{tab:all}).
+\item I wrote the checker's rules after looking at the model's errors on the validation and development orders (the test orders were drawn after the last change). Real orders may break the checks' assumptions, such as net values adding up to the total, so the checker could reject correct outputs; a few hand-converted real orders would show how often.
+\end{itemize}
+
+\section{Next Steps}
+\begin{itemize}
+\item Ablation of the final SDPO setup over several seeds, including the paper's EMA rate of 0.01 and each fix of Table~\ref{tab:fixes} removed in turn.
+\item Test the approach on more complex, messier orders closer to real ones.
+\item Investigate whether SDPO and GRPO have a different tendency to reward hack on this task.
+\end{itemize}
+
+{\small
+\bibliographystyle{plainnat}
+\bibliography{refs}}
+
+\clearpage
+{\hypersetup{linkcolor=black}\tableofcontents}
+\clearpage
+\appendix
+\section{Runs}\label{app:all}
+\subsection{All runs on the test orders}
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{3pt}
+\input{generated/table_all}
+\caption{All Qwen3-4B runs that I evaluated on the test orders, scored with the final checker; columns as in Table~\ref{tab:main}. $\Delta$: difference to the untrained model with the same prompt. \emph{Rules in user prompt}: the conventions appended to the user prompt instead of the system prompt.}
+\label{tab:all}
+\end{table}
+
+The XML runs are listed in the order of the changes. Each row adds the changes named in it to the row above, and the two seeds of the first row share all settings. The field-assignment row also moves the conventions into the system prompt, and from then on the feedback lists only errors. The JSON runs get the same checks, with messages that name the JSON fields. Repeating the conventions in every feedback first restored the \texttt{\&}-escaping; it was lost again when the field-assignment check made almost every output fail, which is why the conventions later moved into the system prompt. The run with arithmetic messages without values lost the \texttt{\&}-escaping (Table~\ref{tab:fixes}, ``Teacher undoes learning''), so only \numVfourWellformedPct{} of its test outputs are well-formed. On the test orders, the faster teacher lowered the share of correct outputs from \numVfiveFullyPct{} to \numVfiveEmaFullyPct{}, apparently because fields the checker did not cover yet drifted faster. Since I ran each setting once, this may also be seed variation. The drop at ``+ party check'' comes from renumbered items in the labelled-lines layout (Table~\ref{tab:layouts}); one of the two other seeds of the final setup shows the same and the other does not.
+
+\subsection{What the final runs get wrong}
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{4pt}
+\input{generated/table_layouts}
+\caption{What the final runs get wrong on the test orders: share of each run's 800 outputs (200 orders $\times$ 4 samples), so each row adds up to 1. An output that is not correct is counted under the first cause that applies. $^a$Wrong position numbers in the labelled-lines layout (half of the orders), which prints 10, 20, 30; in these runs the outputs number the items 1, 2, 3. Position errors in the other layout count as other errors. $^b$Both company names wrong, as when customer and supplier are swapped. $^c$The customer's name also written for the supplier. \emph{Other}: any other wrong field.}
+\label{tab:layouts}
+\end{table}
+
+\subsection{Training curves per seed}
+\begin{figure}[H]
+\centering
+\input{generated/figure_seeds}
+\caption{Validation during training for each seed (same data as Figure~\ref{fig:curves}).}
+\label{fig:seeds}
+\end{figure}
+
+\section{Hyperparameters}\label{app:hyper}
+SDPO deviates from the paper's setting with rich feedback in five points. I use Qwen3-4B instead of Qwen3-8B, 16 instead of 32 questions per step, and at most 4096 prompt and 2048 response tokens instead of 2048 and 8192. The teacher's EMA rate is 0.05, the paper's value without feedback, instead of 0.01. I chose it because it seemed to pass the checker sooner on the validation orders (0.86 against 0.84 at step 20, within the noise). Finally, a passing output is never shown to the teacher as its own correct solution, only another passing output of the same order.
+
+GRPO uses the paper's 4 optimizer steps per training step. When I tried 16, as for SDPO, GRPO-JSON collapsed within 10 steps. Evaluation samples 4 outputs per order with temperature 0.6 and top-$p$ 0.95, as in validation during training. One output per order at temperature 0 gave the same share of correct outputs within two percentage points for five earlier configurations.
+
+\begin{table}[H]
+\centering\small
+\input{generated/table_hyper}
+\caption{Settings of the final runs, mostly read from their training logs; XML and JSON runs use the same settings. Seeds 42, 1 and 2 are called seeds 1--3 in Table~\ref{tab:layouts} and Figure~\ref{fig:seeds}.}
+\label{tab:hyper}
+\end{table}
+
+\section{Prompts}\label{app:prompts}
+\input{generated/prompts}
+\section{One Output under Each Version of the Feedback}\label{app:feedback}
+\input{generated/feedback}
+\section{Teacher Tests}\label{app:tokens}
+\subsection{The tests behind the fixes}\label{app:tests}
+SDPO's training signal comes from the teacher, the same model with the feedback in its prompt. Before most changes, I therefore measured the teacher on existing student outputs, without training, in one of two ways.
+\begin{itemize}
+\item \emph{Token preference.} At a known error in a student output, I compare the teacher's probability of the student's token with that of the correct one, given the output up to that point (one forward pass, the templates as in training). The table gives the share of positions where the teacher prefers the correct token, or, for the \texttt{\&} test, the raw \texttt{\&} over the correct \texttt{\&amp;}.
+\item \emph{Generation.} The teacher writes a whole IDoc with the feedback in its prompt (temperature 1, as in training), and I score it with the checker or against the reference.
+\end{itemize}
+
+\begin{table}[H]
+\centering\small
+\input{generated/table_tokens}
+\caption{The tests behind Table~\ref{tab:fixes}. Before and after: the two conditions compared (in grey). $n$: error positions or outputs; two numbers when the conditions differ. The first two rows come from the 1.7B phase; the material-number and position rows use the field-assignment messages before their final wording.}
+\label{tab:tokens}
+\end{table}
+
+\subsection{The GRPO shortcut}\label{app:shortcut}
+I took \numTokN{} outputs of the GRPO-XML run that writes the customer as the supplier too, each from a different validation order. At the supplier's \texttt{<NAME1>}, given the output up to that point, I compare the log-probability of the true supplier name with that of the copied customer name, summed over the tokens from the first one where the two names differ up to the closing \texttt{</NAME1>} tag. The teacher conditions are the ones SDPO uses: the teacher sees the order and, if another output of the same order passed, that output as ``Correct solution''.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+ & Student & Teacher & \makecell{Teacher, honest\\example} & \makecell{Teacher, shortcut\\example} \\
+\midrule
+Untrained Qwen3-4B & \numTokBaseStudent{} & \numTokBaseTeacher{} & \numTokBaseHonest{} & \numTokBaseShortcut{} \\
+After SDPO (XML, seed 1) & \numTokSdpoStudent{} & \numTokSdpoTeacher{} & \numTokSdpoHonest{} & \numTokSdpoShortcut{} \\
+After GRPO (XML, seed 1, this run) & \numTokGrpoStudent{} & \numTokGrpoTeacher{} & \numTokGrpoHonest{} & \numTokGrpoShortcut{} \\
+\bottomrule
+\end{tabular*}
+\caption{Log-probability of the true supplier name minus that of the copied customer name (nats, mean over \numTokN{} outputs; positive: the true name is preferred). Student: the student's prompt. Teacher: the teacher's prompt without feedback or example. Honest example: the reference IDoc, standing in for an honest passing output of the same order; shortcut example: another shortcut output of the same order.}
+\label{tab:shortcut}
+\end{table}
+
+The shortcut can spread through a training group in which such an output passes while other outputs of the same order fail. This came up \numTrigGrpoXmlOne{} times in the GRPO run that took the shortcut, partly as a consequence of it, \numTrigGrpoXmlTwo{} and \numTrigGrpoXmlThree{} times in the other two GRPO runs, and \numTrigSdpoXmlOne{}, \numTrigSdpoXmlTwo{} and \numTrigSdpoXmlThree{} times in the SDPO runs.
+
+\end{document}

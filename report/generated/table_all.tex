@@ -1,0 +1,41 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l S[table-format=1.2] S[table-format=1.2] S[table-format=1.2] l@{}}
+\toprule
+ & {Valid} & {Passes the checker} & {Correct} & {$\Delta$ correct {\color{gray}\footnotesize[95\% CI]}} \\
+\midrule
+\multicolumn{5}{@{}l}{\textit{Untrained Qwen3-4B}} \\
+\quad XML, no rules in prompt & 0.39 & 0.04 & 0.02 &  \\
+\quad XML, rules in user prompt & 0.71 & 0.10 & 0.07 &  \\
+\quad XML, rules in system prompt & 0.72 & 0.07 & 0.02 &  \\
+\quad JSON, no rules & 1.00 & 0.83 & 0.41 &  \\
+\quad JSON, rules in system prompt & 1.00 & 0.74 & 0.33 &  \\
+\addlinespace[4pt]
+\multicolumn{5}{@{}l}{\textit{SDPO, XML (in the order of the changes)}} \\
+\quad messages say what to write instead (seed 1) & 1.00 & 0.20 & 0.08 & $+0.05$ {\color{gray}\footnotesize[$+0.02$, $+0.09$]} \\
+\quad messages say what to write instead (seed 3) & 1.00 & 0.05 & 0.02 & $-0.00$ {\color{gray}\footnotesize[$-0.03$, $+0.02$]} \\
+\quad + arithmetic messages without values & 0.39 & 0.01 & 0.01 & $-0.02$ {\color{gray}\footnotesize[$-0.04$, $+0.00$]} \\
+\quad + conventions repeated in the feedback & 1.00 & 0.23 & 0.10 & $+0.08$ {\color{gray}\footnotesize[$+0.03$, $+0.12$]} \\
+\quad + faster teacher & 1.00 & 0.03 & 0.02 & $-0.01$ {\color{gray}\footnotesize[$-0.03$, $+0.02$]} \\
+\quad + field assignment, rules in system prompt & 1.00 & 1.00 & 0.63 & $+0.61$ {\color{gray}\footnotesize[$+0.54$, $+0.67$]} \\
+\quad + party check (final) & 1.00 & 0.49 & 0.45 & $+0.43$ {\color{gray}\footnotesize[$+0.36$, $+0.50$]} \\
+\addlinespace[4pt]
+\multicolumn{5}{@{}l}{\textit{SDPO, JSON}} \\
+\quad with field assignment and party check & 1.00 & 0.98 & 0.86 & $+0.45$ {\color{gray}\footnotesize[$+0.38$, $+0.52$]} \\
+\quad + rules in system prompt (final) & 1.00 & 0.99 & 0.97 & $+0.64$ {\color{gray}\footnotesize[$+0.57$, $+0.70$]} \\
+\addlinespace[4pt]
+\multicolumn{5}{@{}l}{\textit{SDPO, final configurations, second seed}} \\
+\quad XML & 1.00 & 0.43 & 0.27 & $+0.24$ {\color{gray}\footnotesize[$+0.18$, $+0.31$]} \\
+\quad JSON & 1.00 & 0.99 & 0.98 & $+0.65$ {\color{gray}\footnotesize[$+0.58$, $+0.72$]} \\
+\addlinespace[4pt]
+\multicolumn{5}{@{}l}{\textit{SDPO, final configurations, third seed}} \\
+\quad XML & 1.00 & 0.99 & 0.93 & $+0.90$ {\color{gray}\footnotesize[$+0.86$, $+0.94$]} \\
+\quad JSON & 1.00 & 0.94 & 0.45 & $+0.11$ {\color{gray}\footnotesize[$+0.04$, $+0.18$]} \\
+\addlinespace[4pt]
+\multicolumn{5}{@{}l}{\textit{GRPO baseline (same prompts and checker, 0/1 reward only)}} \\
+\quad XML & 1.00 & 0.49 & 0.08 & $+0.06$ {\color{gray}\footnotesize[$+0.03$, $+0.10$]} \\
+\quad JSON & 1.00 & 0.98 & 0.65 & $+0.32$ {\color{gray}\footnotesize[$+0.24$, $+0.39$]} \\
+\quad XML, second seed & 1.00 & 0.98 & 0.90 & $+0.87$ {\color{gray}\footnotesize[$+0.83$, $+0.92$]} \\
+\quad JSON, second seed & 1.00 & 0.96 & 0.68 & $+0.35$ {\color{gray}\footnotesize[$+0.28$, $+0.42$]} \\
+\quad XML, third seed & 1.00 & 0.98 & 0.60 & $+0.58$ {\color{gray}\footnotesize[$+0.51$, $+0.64$]} \\
+\quad JSON, third seed & 1.00 & 0.99 & 0.62 & $+0.29$ {\color{gray}\footnotesize[$+0.20$, $+0.37$]} \\
+\bottomrule
+\end{tabular*}
