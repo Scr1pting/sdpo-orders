@@ -1,0 +1,52 @@
+{
+ "fresh_base_rules": {
+  "samples": 800,
+  "correct": 0.0225,
+  "wellformed": 0.72
+ },
+ "C4b-v9p-ema05_s80": {
+  "samples": 800,
+  "correct": 0.4525,
+  "wellformed": 1.0
+ },
+ "C4b-v9p-ema05-s1_s80": {
+  "samples": 800,
+  "correct": 0.26625,
+  "wellformed": 1.0
+ },
+ "C4b-v9p-ema05-s2_s80": {
+  "samples": 800,
+  "correct": 0.925,
+  "wellformed": 1.0
+ },
+ "grpo-xml_s80": {
+  "samples": 800,
+  "correct": 0.08375,
+  "wellformed": 1.0
+ },
+ "grpo-xml-s1_s80": {
+  "samples": 800,
+  "correct": 0.89625,
+  "wellformed": 1.0
+ },
+ "grpo-xml-s2_s80": {
+  "samples": 800,
+  "correct": 0.59875,
+  "wellformed": 1.0
+ },
+ "sft2-xml-s1": {
+  "samples": 800,
+  "correct": 0.94125,
+  "wellformed": 1.0
+ },
+ "sft2-xml-s2": {
+  "samples": 800,
+  "correct": 0.9625,
+  "wellformed": 1.0
+ },
+ "sft2-xml-s3": {
+  "samples": 800,
+  "correct": 0.8525,
+  "wellformed": 1.0
+ }
+}

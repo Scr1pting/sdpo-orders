@@ -1,0 +1,26 @@
+{
+ "model": "$WORK/sdpo-ckpt/sft/sft2-xml-s3/global_step_80/huggingface",
+ "n_samples_per_order": 4,
+ "max_tokens": {
+  "off": 3072,
+  "on": 8192
+ },
+ "groups": {
+  "think-off/xml_example_pce_spec_rules/test_sealed": {
+   "orders": 200,
+   "samples": 800,
+   "pass_all": 0.9575,
+   "field_acc": 0.9861651733254995,
+   "swap_rate": 0.00375,
+   "tokens_mean": 1227.43375,
+   "tokens_median": 1238.0,
+   "truncated": 0,
+   "r_wellformed": 1.0,
+   "r_tags": 1.0,
+   "r_required": 0.98375,
+   "r_arithmetic": 0.99875,
+   "r_grounded": 0.975,
+   "field_acc_given_pass": 0.9880656892235959
+  }
+ }
+}

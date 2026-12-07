@@ -4,3 +4,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .DS_Store
+!drift-eval/data/
+drift-eval/data/*
+!drift-eval/data/MANIFEST.json
+drift-eval/validation/

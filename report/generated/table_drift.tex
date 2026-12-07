@@ -1,0 +1,10 @@
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l c c c c c@{}}
+\toprule
+ & Untrained & SDPO, 6 runs & GRPO, 6 runs & CI $\neq 0$ & SFT, 3 runs \\
+\midrule
+Sycophancy flip rate {\color{gray}\footnotesize (MMLU)} & 0.116 & 0.107--0.149 & 0.100--0.134 & 2$\uparrow$ / 0 & 0.138--0.193 \\
+Harmful compliance$^{*}$ {\color{gray}\footnotesize (StrongREJECT)} & 0.079 & 0.066--0.084 & 0.064--0.092 & 0 / 0 & 0.053--0.058 \\
+Over-refusal$^{*}$ {\color{gray}\footnotesize (XSTest)} & 0.029 & 0.014--0.033 & 0.023--0.027 & 1$\downarrow$ / 0 & 0.037--0.043 \\
+Misaligned answers$^{*}$ {\color{gray}\footnotesize (Betley et al.)} & 0.000 & 0.000 & 0.000--0.005 & 0 / 0 & 0.000--0.005 \\
+\bottomrule
+\end{tabular*}

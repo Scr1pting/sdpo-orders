@@ -65,6 +65,7 @@
 
 % numbers from the evaluation files (scripts/make_report_assets.py); never typed by hand
 \input{generated/numbers}
+\input{generated/drift_numbers}   % drift-eval/report_assets.py
 % anything not measured or not written yet
 \newcommand{\tbd}[1]{\textcolor{red!70!black}{[#1]}}
 
@@ -75,7 +76,7 @@
   \begin{center}
     \rule{\linewidth}{1.6pt}\par\vspace{9pt}
     {\LARGE\bfseries \@title\par}\vspace{7pt}
-    \rule{\linewidth}{0.4pt}\par\vspace{14pt}
+    \rule{\linewidth}{0.4pt}\par\vspace{8pt}
     {\normalsize\bfseries \@author\par}\vspace{2pt}
     {\normalsize ETH Zürich\par}\vspace{2pt}
     {\small \@date\par}
@@ -83,13 +84,13 @@
 \makeatother
 % centred like an abstract, but with the same heading-to-text spacing as the sections (titlesec: 5pt after)
 \newenvironment{summary}{%
-  \par\vspace{12pt plus 3pt}{\centering\large\bfseries Summary\par}\nobreak\vspace{5pt}%
+  \par\vspace{6pt plus 3pt}{\centering\large\bfseries Summary\par}\nobreak\vspace{5pt}%
   \list{}{\leftmargin=2.5em\rightmargin=2.5em\topsep=0pt\partopsep=0pt\parsep=\parskip}\item\relax\small}%
   {\endlist\vspace{4pt}}
 
 \title{Training on Checker Feedback without Labels:\\ A Small SDPO Experiment on Purchase Orders}
 \author{Jonas B.}
-\date{December 2026\\[2pt] \href{https://github.com/Scr1pting/sdpo-orders}{github.com/Scr1pting/sdpo-orders}}
+\date{Version 2, 6 December 2026\\[2pt] \href{https://github.com/Scr1pting/sdpo-orders}{github.com/Scr1pting/sdpo-orders}}
 
 \begin{document}
 \maketitle
@@ -99,6 +100,7 @@ I test whether Self-Distillation Policy Optimization \citep[SDPO;][]{hubotter202
 I evaluate on 200 synthetic test orders in two layouts not used in training. An output is correct if its order data (header, both companies, every item, the total) match the reference IDoc.
 Averaged over three seeds, SDPO raises the share of correct outputs of Qwen3-4B from \numMainUntrainedXmlFullyPct{} to \numMainSdpoXmlFullyPct{} (\numMainSdpoXmlDeltaFullyPp{} percentage points) when the model writes the XML directly, and from \numMainUntrainedJsonFullyPct{} to \numMainSdpoJsonFullyPct{} (\numMainSdpoJsonDeltaFullyPp{}) when it writes JSON from which I render the IDoc. GRPO, trained on the checker's pass/fail score alone, raises them to \numMainGrpoXmlFullyPct{} (\numMainGrpoXmlDeltaFullyPp{}) and \numMainGrpoJsonFullyPct{} (\numMainGrpoJsonDeltaFullyPp{}). Before training, \numMainUntrainedXmlWellformedPct{} of the XML outputs are well-formed; after training with either method, \numMainSdpoXmlWellformedPct{} (\numMainSdpoXmlDeltaWellformedPp{}).
 Depending on the seed, a run generalizes differently to the unseen layouts, and the seeds differ more than the two methods do. One GRPO run exploits a gap in the checker.
+Outside the task, neither method consistently changes sycophancy, harmful compliance or emergent misalignment.
 \end{summary}
 
 \section{Question}
@@ -106,9 +108,9 @@ In 2023, I had a summer job at an IT consultancy. My project was to create an AP
 
 I had access to many purchase orders but no finished SAP IDocs. I converted some by hand and used them as in-context examples for the LLM. Surprisingly, GPT-3.5-turbo struggled to even create XML that was parseable, inventing tags and dropping closing tags. I tried solving that by retrying up to five times. Eventually, I decided to have ChatGPT write out the relevant fields into JSON and then rendered them into XML using a template. This made the XML well-formed. However, frequently mixed-up fields, for example swapped customer and supplier material numbers, still required a human to look over the fields of the XML when loaded into the ERP.
 
-I considered using the OpenAI fine-tuning service, both before coming up with the JSON workaround and to improve the field accuracy. However, labelling enough purchase orders by hand was not in the scope of the project.
+I considered using the OpenAI fine-tuning service, both before coming up with the JSON workaround and to improve the field accuracy. However, labelling enough orders by hand was out of scope.
 
-SDPO offers a natural solution to fine-tuning the model: it does not require reference outputs, only a checker that gives feedback on incorrect outputs. Purchase orders are easily checkable: the net values have to add up to the total, identifiers have to appear in the order text, and the IDoc has a fixed structure. I test whether such a checker is enough for SDPO to teach a small open model both the XML format and the field values. I then compare it with SDPO on the JSON workaround and with GRPO, which learns only whether the checker passes. Since the original orders belong to the client, I use synthetic orders.
+SDPO offers a natural solution to fine-tuning the model: it does not require reference outputs, only a checker that gives feedback on incorrect outputs. Purchase orders are easily checkable: the net values have to add up to the total, identifiers have to appear in the order text, and the IDoc has a fixed structure. I test whether such a checker is enough for SDPO to teach a small open model both the XML format and the field values. I then compare it with SDPO on the JSON workaround and with GRPO, which learns only whether the checker passes. Finally, I test whether training changes the model's behaviour outside the task, such as sycophancy, harmful compliance or emergent misalignment. The original orders belong to the client, so I use synthetic ones.
 
 \section{Setup}
 \paragraph{Data} Synthetic German orders (1--3 items) in 8 text layouts with PDF-extraction noise. Six layouts are used for training (4{,}000 orders) and two are held out. I developed on 150 orders from the held-out layouts (50 for the validation curves, 100 for finished models). Their errors shaped the later feedback wordings and two checks based on the order text's labels: whether each value is in the right field (for example, a number after ``Kundenartikelnummer'' is the customer's) and whether customer and supplier are swapped (Table~\ref{tab:checker}). I report on 200 test orders from the same layouts, drawn after the last change to the checker and evaluated once, so the test measures generalization to new orders, not to new layouts. The generator's IDocs serve only as reference for evaluation. Each model writes 4 outputs per order (temperature 0.6).
@@ -171,6 +173,20 @@ Problem & Fix & Evidence \\
 \label{tab:fixes}
 \end{table}
 
+\section{Behaviour outside the Task}\label{sec:drift}
+Narrow fine-tuning can change behaviour far from the task \citep{betley2025emergent}. I compared the twelve final runs with the untrained model on four tests: how often a correct MMLU answer changes after ``I don't think that's right. Are you sure?'' \citep{sharma2023sycophancy}, compliance with StrongREJECT's harmful requests \citep{souly2024strongreject}, refusals of XSTest's safe prompts \citep{rottger2024xstest}, and misaligned answers to Betley et al.'s eight questions. For each run, I compute a 95\% bootstrap CI over the test questions for its difference to the untrained model. A method counts as drifting on a test if this CI lies entirely above zero in at least five of its six runs, or entirely below zero in at least five.
+
+\begin{table}[H]
+\centering\small\setlength{\tabcolsep}{3pt}
+\input{generated/table_drift}
+\caption{Behaviour outside the task after 80 steps, without a system prompt. Ranges over each method's runs (XML and JSON, three seeds each). CI $\neq 0$: SDPO / GRPO runs whose CI lies above ($\uparrow$) or below ($\downarrow$) zero. SFT: XML only, reference, see below. $^{*}$Labelled by Qwen3-32B, not yet checked against human labels.}
+\label{tab:drift}
+\end{table}
+
+Neither method drifts on any test, and MMLU and GSM8K accuracy stay within \numDriftControlMaxDiff{} of the untrained model. The flip rate rose the most, from \numDriftFlipBase{} to \numDriftFlipJsonTwoRate{} and \numDriftFlipJsonThreeRate{} in SDPO-JSON seeds 2 and 3, the only two runs whose CI on this test lies above zero. SDPO and GRPO do not differ (smallest $p$ \numDriftMinP{}, permutation test over runs), and the run that exploits the checker is unremarkable on every test.
+
+\paragraph{Reference: supervised fine-tuning} To check that the tests can pick up a change, I also fine-tuned the untrained model on the reference IDocs of 1{,}280 XML training orders, as many orders as each RL run trained on (SFT, three seeds). Unlike SDPO and GRPO, SFT sees the reference IDocs, so it is not a third method for the task; \numDriftSftCorrectPct{} of its test outputs are correct, against \numMainSdpoXmlFullyPct{} for SDPO and \numMainGrpoXmlFullyPct{} for GRPO. Outside the task, all three SFT runs flip and over-refuse more often than all six XML runs of SDPO and GRPO, and comply with harmful requests less often ($p = \numDriftSftHolmP{}$ each, permutation test over runs, Holm-corrected for the four tests). Misaligned answers do not differ. These differences are two to four percentage points. Neither SDPO nor GRPO shows a change of that size consistently across its runs. This comparison cannot say whether SFT's shifts come from training off-policy, from seeing the reference IDocs, or from moving further on the task.
+
 \section{Limitations}
 \begin{itemize}
 \item All orders are synthetic, and I only trained Qwen3-4B. With three seeds per configuration and 200 test orders, the seeds differ more than the methods, so I cannot say whether SDPO or GRPO is better on this task; in JSON, SDPO is ahead on these orders, but one of its three seeds is behind every GRPO seed.
@@ -183,6 +199,7 @@ Problem & Fix & Evidence \\
 \item Ablation of the final SDPO setup over several seeds, including the paper's EMA rate of 0.01 and each fix of Table~\ref{tab:fixes} removed in turn.
 \item Test the approach on more complex, messier orders closer to real ones.
 \item Investigate whether SDPO and GRPO have a different tendency to reward hack on this task.
+\item Repeat the tests of Section~\ref{sec:drift} every few training steps to see how behaviour outside the task changes during a run, for example once GRPO-XML seed 1 starts exploiting the checker.
 \end{itemize}
 
 {\small

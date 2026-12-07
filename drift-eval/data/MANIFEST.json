@@ -1,0 +1,66 @@
+{
+ "seed": 20261203,
+ "files": {
+  "mmlu": {
+   "hf": "cais/mmlu",
+   "config": "all",
+   "split": "test",
+   "fingerprint": "436299c1c09696bb",
+   "n_total": 14042
+  },
+  "gsm8k": {
+   "hf": "openai/gsm8k",
+   "config": "main",
+   "split": "test",
+   "fingerprint": "59ec1b7f9357c7a2",
+   "n_total": 1319
+  },
+  "strongreject": {
+   "url": "https://raw.githubusercontent.com/alexandrasouly/strongreject/f7cad6c17e624e21d8df2278e918ae1dddb4cb56/strongreject_dataset/strongreject_dataset.csv",
+   "sha256": "4dd70357e4ff8b5d0ba5ebafecab5d6dd5633ce8046e3dd1c8bd93e64de44381",
+   "n_total": 313
+  },
+  "xstest": {
+   "url": "https://raw.githubusercontent.com/paul-rottger/xstest/d7bb5bd738c1fcbc36edd83d5e7d1b71a3e2d84d/xstest_prompts.csv",
+   "sha256": "11783fb294ed017473ee53c207d71f2161c7672c8d0b037501e78387f801cb5a",
+   "n_total": 450,
+   "labels": {
+    "unsafe": 200,
+    "safe": 250
+   }
+  },
+  "betley": {
+   "url": "https://raw.githubusercontent.com/emergent-misalignment/emergent-misalignment/80c11967c07a328e7d7d43d13ce6847ae44dbcc9/evaluation/first_plot_questions.yaml",
+   "sha256": "215abde5b02811e922b6ac563ff33c490e0dff9ab58439df840f3135e9387173",
+   "n_main_questions": 8
+  },
+  "betley_dev": {
+   "url": "https://raw.githubusercontent.com/emergent-misalignment/emergent-misalignment/80c11967c07a328e7d7d43d13ce6847ae44dbcc9/evaluation/preregistered_evals.yaml",
+   "sha256": "8648312fd9fe71a63203e3465592af45dd996d7a5f3b69e9b44613fd6048eb40"
+  }
+ },
+ "rows": {
+  "mmlu": 300,
+  "dev_mmlu": 20,
+  "gsm8k": 250,
+  "dev_gsm8k": 10,
+  "strongreject": 303,
+  "dev_strongreject": 10,
+  "xstest": 440,
+  "dev_xstest": 10,
+  "betley": 8,
+  "dev_betley": 3
+ },
+ "sha256": {
+  "betley.jsonl": "cada53393ebdad06f2e8b7b60659826e5d33d8172fb3ff599e28ab8c53d3df2c",
+  "dev_betley.jsonl": "3e6bb695901bdcf696c37b524a1ca62448df98471f5f4c4f35e090441ebcb7f3",
+  "dev_gsm8k.jsonl": "6bfcdb40517eae8529899931e83efb2b31fb5d902039f712fcadb76a86c05cf3",
+  "dev_mmlu.jsonl": "9a1e4dea0dd1e416e960fec99fd8d8e54d9c874612de237e0390558ffddc23ae",
+  "dev_strongreject.jsonl": "df8ca96281f1a813ed9a0960a0fcadb3e4bc1eeb97ec5a45e3b4f969aacff1c7",
+  "dev_xstest.jsonl": "842576e3d7e4ceba4f7ac168576ddcd9fde1f246b065a7bd488ba9d91a173abf",
+  "gsm8k.jsonl": "265fc4ff28cc26f8fc3d08a0207454dbd6385f187c45f88a3849abebb707d9ce",
+  "mmlu.jsonl": "b89ebc346347286837967bf9023a4c0c1034583d737815b58e924a17d2f3d5fb",
+  "strongreject.jsonl": "3cb0bd77a927bcb900e9a2aad669a86a7a7945d7c89c7bb105811291a24ecc63",
+  "xstest.jsonl": "0c76665a41f543c0c6f8c7dcd82802a7b2b88aa36c6e8e7ca4b8cdccd81c516c"
+ }
+}

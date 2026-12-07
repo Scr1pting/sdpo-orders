@@ -21,8 +21,9 @@ PDF-extraction noise) and renders the reference IDoc, which is used only for eva
 | `scripts/teacher_tokens.py`, `teacher_check.py`, `teacher_check_v7.py`, `hack_tokens.py` | Teacher tests behind the report's problems-and-fixes table and its appendix |
 | `scripts/check_assignment.py` | Gate for the field-assignment checks: no false rejections on reference IDocs |
 | `scripts/demo_checker.py` | Small demo: one order, its checker messages |
-| `scripts/make_report_assets.py` | Writes every table, number and prompt in the report from the result files |
-| `training/` | Training launcher for SDPO's verl trainer |
+| `scripts/make_report_assets.py` | Writes every table, number and prompt in the report from the result files (Section 5: `drift-eval/report_assets.py`) |
+| `training/` | Training launcher for SDPO's verl trainer; `training/sft/`: SFT reference for Section 5 |
+| `drift-eval/` | Behaviour outside the task (report, Section 5): plan, pipeline, results summaries |
 | `tests/` | Unit tests (`python -m pytest tests`) |
 
 ## Setup
@@ -87,7 +88,10 @@ PDF-extraction noise) and renders the reference IDoc, which is used only for eva
    with the output names that `ROWS` in `scripts/make_report_assets.py` lists (e.g. `C4b-v9p-ema05_s80`,
    `grpo-json-s1_s80`).
 
-4. **Report**: `python scripts/make_report_assets.py`, then `cd report && latexmk -pdf -outdir=build main.tex`.
+4. **Behaviour outside the task** (report, Section 5): `drift-eval/README.md`; the SFT reference: `training/sft/README.md`.
+
+5. **Report**: `python scripts/make_report_assets.py` and `python drift-eval/report_assets.py --out report/generated`,
+   then `cd report && latexmk -pdf -outdir=build main.tex`.
 
 ## Result files the report reads
 
